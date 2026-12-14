@@ -581,7 +581,9 @@ function buzz(){
     $('#ch').className='';
     $('#ch').innerHTML=G.opts.map((c,i)=>`<button type="button" data-i="${i}"><kbd>${i+1}</kbd>${esc(c)}</button>`).join('');
   }
-  dock('a');$('#ch button').focus();
+  dock('a');$('#ch button').focus({preventScroll:true});
+  // 図の問題は、解答欄が出たあとも空欄「?」が見えるようにスクロールする
+  if(G.q.fig)requestAnimationFrame(()=>{const b=$('#fig .bk')||$('#fig rect[stroke-dasharray]')||$('#fig');b.scrollIntoView({block:'center',behavior:'smooth'})});
 }
 // 次の1文字の候補。誤答の同じ位置の文字を優先して混ぜ、残りは同じ字種の文字で埋める
 function tiles(){
