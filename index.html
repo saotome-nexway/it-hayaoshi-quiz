@@ -283,6 +283,9 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
   .tbl td:last-child{padding-bottom:12px}
   .tbl .a::before{content:"答え：";color:var(--tx-l)}
 }
+/* タッチ端末ではタップ後にホバー色が残らないようにする */
+@media(hover:none){#ch button:hover{background:#fff;border-color:var(--bd-d);color:inherit}.it:hover{background:none}.it.on:hover{background:var(--bg-p)}.btn.sec:hover{background:#fff;color:var(--tx-l)}.btn.pri:hover{background:var(--p)}.tbl tbody tr:hover{background:none}}
+#ch button:active{background:var(--bg-p);border-color:var(--p)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
