@@ -9,3 +9,7 @@
   - `FIG_Q`：図の穴埋め問題 `{g, q, fig, c, e, u?}`
 
 ビルドは不要です。`index.html` をブラウザで開けば動きます。
+
+## 問題の追加
+
+手順とルールは [AGENTS.md](AGENTS.md) にあります。追加・修正したら `node scripts/validate.mjs` で形式をチェックしてください。
