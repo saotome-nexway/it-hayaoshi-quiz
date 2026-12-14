@@ -11,9 +11,12 @@
 3. `node scripts/validate.mjs` を実行し、`OK` になるまで直す。
 4. `index.html` をブラウザで開き、追加した中分類を選んで数問遊んで表示を確かめる（図の問題を足したときは必ず）。
 5. PR を出す。本文には、追加・修正した中分類と問題数、validate の出力の末尾（中分類ごとの問題数）を書く。
-   CI（`.github/workflows/validate.yml`）が同じチェックを走らせる。
+6. 自分でマージする: `gh pr merge --squash --auto --delete-branch`
+   CI（`.github/workflows/validate.yml` の `validate`）が通ると自動でマージされ、数分で公開URLに反映される。
+   人のレビューは待たなくてよい（リポジトリの持ち主が許可済み）。
+7. CI が落ちたら、ログを見て直して同じブランチに push する。通るまで直す。マージを外したり、チェックを飛ばしたりしない。
 
-`main` へ直接 push しないこと。人が PR を見てからマージする。
+`main` へ直接 push しないこと（`validate` が必須チェックになっている）。マージ後に間違いに気づいたら、新しい PR で直す。
 
 ## どの中分類に足すか
 
