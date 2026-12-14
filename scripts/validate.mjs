@@ -25,6 +25,17 @@ const norm = s => String(s).replace(/（[^）]*）/g, "").replace(/\s/g, "");
 const panelOk = s => { const a = [...norm(s)]; return a.length > 0 && a.length <= 12 && !/[、。]/.test(a.join("")); };
 const choiceOnly = [];
 
+// かんたんの印（1 か 0、省略可）。印つきは4択モードでも文字パネルで出すので、入力できる正解でなければならない
+const easyCount = {};
+const easyTotal = {};
+function easyCheck(where, g, c, ez) {
+  easyTotal[g] = (easyTotal[g] || 0) + (ez == null ? 0 : 1);
+  if (ez == null || ez === 0) return;
+  if (ez !== 1) return err(where, `かんたんの印は 1 か 0 にしてください: ${ez}`);
+  easyCount[g] = (easyCount[g] || 0) + 1;
+  if (Array.isArray(c) && str(c[0]) && !panelOk(c[0])) err(where, `正解「${c[0]}」は文字パネルで入力できないので、かんたんの印はつけられません`);
+}
+
 const FIG_TYPES = new Set(['ly', 'fl', 'tb', 'mx', 'v', 'venn', 'gr']);
 const seen = new Map();
 
@@ -49,15 +60,18 @@ function common(where, g, q, c, e, u) {
 
 (TEXT_Q || []).forEach((row, i) => {
   const where = `TEXT_Q[${i}] ${Array.isArray(row) ? String(row[1]).slice(0, 24) : ''}`;
-  if (!Array.isArray(row) || row.length < 4 || row.length > 5) return err(where, '[中分類, 問題文, [正解,誤答,誤答,誤答], 解説, u?] の形にしてください');
-  const [g, q, c, e, u] = row;
+  if (!Array.isArray(row) || row.length < 4 || row.length > 6) return err(where, '[中分類, 問題文, [正解,誤答,誤答,誤答], 解説, u?, かんたん?] の形にしてください');
+  const [g, q, c, e, u, ez] = row;
+  if (row.length === 6 && u == null) err(where, 'かんたんの印をつけるときは、5番目の u も書いてください');
   common(where, g, q, c, e, u);
+  easyCheck(where, g, c, ez);
 });
 
 (FIG_Q || []).forEach((x, i) => {
   const where = `FIG_Q[${i}] ${String(x?.q).slice(0, 24)}`;
   if (!x || typeof x !== 'object') return err(where, 'オブジェクトではありません');
   common(where, x.g, x.q, x.c, x.e, x.u);
+  easyCheck(where, x.g, x.c, x.easy);
   if (!x.fig || !FIG_TYPES.has(x.fig.t)) err(where, `fig.t は ${[...FIG_TYPES].join(' / ')} のどれかにしてください`);
   const blanks = (JSON.stringify(x.fig).match(/\{\?\}/g) || []).length;
   if (blanks > 1) err(where, `図の中の空欄 {?} は1つまでにしてください（今は${blanks}個）。図全体について問う場合は0個でよい`);
@@ -71,8 +85,10 @@ function common(where, g, q, c, e, u) {
 const count = {};
 for (const [g] of TEXT_Q || []) count[g] = (count[g] || 0) + 1;
 for (const { g } of FIG_Q || []) count[g] = (count[g] || 0) + 1;
-console.log(`文字の問題 ${TEXT_Q?.length ?? 0}問 / 図の問題 ${FIG_Q?.length ?? 0}問`);
-for (const [id, path] of genres) console.log(`  ${String(count[id] || 0).padStart(3)}  ${id.padEnd(6)} ${path}`);
+const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+console.log(`文字の問題 ${TEXT_Q?.length ?? 0}問 / 図の問題 ${FIG_Q?.length ?? 0}問 / かんたんの印 ${sum(easyCount)}問（印の判定済み ${sum(easyTotal)}問）`);
+console.log(`  問題数 かんたん 判定済み`);
+for (const [id, path] of genres) console.log(`  ${String(count[id] || 0).padStart(5)} ${String(easyCount[id] || 0).padStart(7)} ${String(easyTotal[id] || 0).padStart(7)}  ${id.padEnd(6)} ${path}`);
 
 if (choiceOnly.length) {
   console.log(`\n文字パネルで入力できず4択になる問題 ${choiceOnly.length}問（正解を12文字以内に言い換えられるなら直す）`);

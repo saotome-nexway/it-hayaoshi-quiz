@@ -363,7 +363,7 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
     <li>問題文が1文字ずつ表示されます。答えがわかったら<b>「押す」</b>ボタンかスペースキー。</li>
     <li>早く押すほど高得点です（最大20点）。</li>
     <li><b>文字パネル</b>：答えを1文字ずつ、6枚のパネルから選んで入力します。1文字ごとに<b>6秒</b>。1文字でも間違えたらお手つきです。1〜6キーでも選べます。答えが長い問題は4択になります。</li>
-    <li><b>4択</b>：7秒以内に4つから選びます。1〜4キーでも選べます。</li>
+    <li><b>4択</b>：7秒以内に4つから選びます。1〜4キーでも選べます。かんたんな問題は4択でも文字パネルで答えます。</li>
     <li>間違えると<b>−5点</b>。その問題は相手だけが答えられます。</li>
     <li>図の問題は、図が最初から見えています。<b>?</b> に入るものを答えます。</li>
     <li>答えが出たら Enter キーで次の問題へ進めます。P キーで一時停止。</li>
@@ -388,7 +388,7 @@ const av=k=>`<span class="av">${ic(k)}</span>`;
 const FIELDS=window.FIELDS||[];
 const GN={},PATH={};
 FIELDS.forEach((f,fi)=>f.d.forEach((d,di)=>d.m.forEach(([id,n])=>{GN[id]=n;PATH[id]={f,fi,d,di}})));
-const Q=[...(window.TEXT_Q||[]).map(([g,q,c,e,u])=>({g,q,c,e,u:u||.7})),...(window.FIG_Q||[]).map(x=>({...x,u:x.u||.5}))];
+const Q=[...(window.TEXT_Q||[]).map(([g,q,c,e,u,ez])=>({g,q,c,e,u:u||.7,ez:ez===1})),...(window.FIG_Q||[]).map(x=>({...x,u:x.u||.5,ez:x.easy===1}))];
 const COURSES=[{id:'all',n:'総合',d:'全範囲からランダムに出題',f:()=>true},{id:'fig',n:'図の穴埋め',d:'OSI参照モデル、PPM などの図',f:q=>!!q.fig}];
 FIELDS.forEach((f,fi)=>{
   COURSES.push({id:'F'+fi,n:f.n+' 全体',f:q=>PATH[q.g].fi===fi});
@@ -405,7 +405,7 @@ const $=s=>document.querySelector(s);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GRACE=4,PER=10,ATIME=7,CTIME=6,TILES=6;
-const MODES={t:{n:'文字パネル',d:'答えを1文字ずつ選んで入力する',b:['warn','おすすめ']},c:{n:'4択',d:'4つの選択肢から選ぶ',b:['sec','やさしい']}};
+const MODES={t:{n:'文字パネル',d:'答えを1文字ずつ選んで入力する',b:['warn','おすすめ']},c:{n:'4択',d:'4つから選ぶ。かんたんな問題は文字で入力',b:['sec','やさしい']}};
 // 文字パネル用: 全角かっこの補足（例「AR（拡張現実）」の「（拡張現実）」）と空白は入力しない
 const norm=s=>String(s).replace(/（[^）]*）/g,'').replace(/\s/g,'');
 const ctype=ch=>/\d/.test(ch)?'d':/[A-Z]/.test(ch)?'A':/[a-z]/.test(ch)?'a':/[\u3041-\u309f]/.test(ch)?'h':/[\u30a0-\u30ff]/.test(ch)?'k':/[\u4e00-\u9fff]/.test(ch)?'K':'o';
@@ -521,7 +521,7 @@ function nextQ(){
   if(G.i>=G.qs.length)return end();
   const q=G.qs[G.i],s=G.o.s;
   Object.assign(G,{q,t:0,dur:Math.max(5,q.q.length*.15)+(q.fig?3:0),phase:'read',x:[false,false],mine:null,opts:shuf(q.c),lock:true});
-  G.ansA=[...norm(q.c[0])];G.tm=G.mode==='t'&&typable(G.ansA);G.typed='';
+  G.ansA=[...norm(q.c[0])];G.tm=(G.mode==='t'||q.ez)&&typable(G.ansA);G.typed='';
   // 相手が押す位置と、正解するかを決める。強いほど答えが決まる手前で押し、そのぶん誤答も増える
   const know=Math.random()<.45+.5*s;
   G.cb=know?Math.max(.15,q.u-.2*s*Math.random()+(1-s)*.35*Math.random()):9;
@@ -574,7 +574,7 @@ function buzz(){
   $('#pts').textContent=`${G.bp}点のチャンス`;
   $('#msg').textContent='';
   $('#slots').hidden=!G.tm;
-  if(G.tm){G.at=CTIME;G.typed='';tiles()}
+  if(G.tm){G.at=CTIME;G.typed='';tiles();if(G.mode!=='t')$('#msg').textContent='かんたんな問題なので、文字で入力します'}
   else{
     G.at=ATIME;
     if(G.mode==='t')$('#msg').textContent='答えが長いので、この問題は4択です';
