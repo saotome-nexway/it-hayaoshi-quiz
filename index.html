@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12b3c7">
 <title>IT早押しクイズ</title>
-<meta name="claude:search" content="IT用語の4択早押しクイズゲーム。問題文が1文字ずつ表示され、CPUの対戦相手1人より先にボタンを押して答える。基本情報技術者試験の分野・大分類・中分類ごとに出題範囲を選べ、OSI参照モデルやPPMなどの図の穴埋め問題もある。終了後は解説つきで振り返り、間違えた問題だけ再挑戦できる。">
+<meta name="claude:search" content="IT用語の早押しクイズゲーム。答えは1文字ずつパネルを押して入力する（4択も選べる）。問題文が1文字ずつ表示され、CPUの対戦相手1人より先にボタンを押して答える。基本情報技術者試験の分野・大分類・中分類ごとに出題範囲を選べ、OSI参照モデルやPPMなどの図の穴埋め問題もある。終了後は解説つきで振り返り、間違えた問題だけ再挑戦できる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
 <style>
@@ -196,6 +196,14 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
 #ch button:hover{background:var(--bg-p);border-color:var(--p);color:var(--tx-p)}
 #ch kbd{font:400 12px/1 inherit;background:var(--sh);color:var(--tx-l);border-radius:4px;padding:4px 7px;flex:none}
 @media(max-width:560px){#ch{gap:6px}#ch button{min-height:48px;font-size:14px;padding:6px 10px}#ch kbd{display:none}#buzz kbd{display:none}#pmeta{display:none}.dock{padding-top:10px}#tm{margin-bottom:10px}}
+#slots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:12px}
+#slots i{font-style:normal;min-width:34px;height:42px;padding:0 4px;border:1px solid var(--bd-d);border-radius:4px;display:grid;place-items:center;font-size:20px;font-weight:700;background:#fff;letter-spacing:normal}
+#slots i.f{background:var(--bg-p);border-color:var(--bd-p);color:var(--tx-p)}
+#slots i.c{border:2px solid var(--p);box-shadow:0 0 0 3px #12b3c726}
+#ch.tl{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ch.tl button{justify-content:center;font-size:24px;min-height:60px;position:relative;letter-spacing:normal}
+#ch.tl kbd{position:absolute;left:6px;top:6px;padding:2px 5px;font-size:10px}
+@media(max-width:560px){#ch.tl button{font-size:22px;min-height:56px}#ch.tl kbd{display:none}#slots i{min-width:30px;height:38px;font-size:18px}}
 #dr{display:flex;align-items:center;gap:12px}
 #vd{flex:1;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;line-height:1.35}
 #vd small{display:block;font-weight:400;font-size:13px;color:var(--tx-l)}
@@ -275,6 +283,9 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
   .tbl td:last-child{padding-bottom:12px}
   .tbl .a::before{content:"答え：";color:var(--tx-l)}
 }
+/* タッチ端末ではタップ後にホバー色が残らないようにする */
+@media(hover:none){#ch button:hover{background:#fff;border-color:var(--bd-d);color:inherit}.it:hover{background:none}.it.on:hover{background:var(--bg-p)}.btn.sec:hover{background:#fff;color:var(--tx-l)}.btn.pri:hover{background:var(--p)}.tbl tbody tr:hover{background:none}}
+#ch button:active{background:var(--bg-p);border-color:var(--p)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -295,6 +306,7 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
       <section class="c8"><h2 class="ttl">出題範囲</h2><div class="sec-body" id="tabp" role="tabpanel"></div></section>
       <div class="c4 side">
         <section><h2 class="ttl">対戦相手</h2><div class="sec-body"><div class="card list" id="opps"></div></div></section>
+        <section><h2 class="ttl">答え方</h2><div class="sec-body"><div class="card list" id="modes"></div></div></section>
         <section class="card sum"><div class="tbl-hd" style="border-radius:0;border-inline:0;border-top:0">この内容で始める</div><dl id="sum"></dl><div class="act"><button class="btn lg pri blk go" type="button"><span class="ms f">play_arrow</span>スタート</button></div></section>
       </div>
     </div>
@@ -326,7 +338,7 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
   <div class="dock"><div class="ctn">
     <div id="msg"></div>
     <div id="dq"><button class="btn lg sec" id="pass" type="button">パス</button><button class="btn pri" id="buzz" type="button"><span class="ms f">touch_app</span>押す<kbd>Space</kbd></button></div>
-    <div id="da" hidden><div id="tm"><i></i></div><div id="ch"></div></div>
+    <div id="da" hidden><div id="tm"><i></i></div><div id="slots"></div><div id="ch"></div></div>
     <div id="dr" hidden><div id="vd"></div><button class="btn lg pri" id="next" type="button">次へ<span class="ms" style="margin:0 0 0 4px">arrow_forward</span></button></div>
   </div></div>
 </main>
@@ -349,7 +361,9 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
   <div class="card-hd"><h2>遊び方</h2><button type="button" id="rclose" aria-label="閉じる"><span class="ms">close</span></button></div>
   <ul class="short">
     <li>問題文が1文字ずつ表示されます。答えがわかったら<b>「押す」</b>ボタンかスペースキー。</li>
-    <li>早く押すほど高得点です（最大20点）。押したら<b>7秒以内</b>に4択から答えます。1〜4キーでも選べます。</li>
+    <li>早く押すほど高得点です（最大20点）。</li>
+    <li><b>文字パネル</b>：答えを1文字ずつ、6枚のパネルから選んで入力します。1文字ごとに<b>6秒</b>。1文字でも間違えたらお手つきです。1〜6キーでも選べます。答えが長い問題は4択になります。</li>
+    <li><b>4択</b>：7秒以内に4つから選びます。1〜4キーでも選べます。</li>
     <li>間違えると<b>−5点</b>。その問題は相手だけが答えられます。</li>
     <li>図の問題は、図が最初から見えています。<b>?</b> に入るものを答えます。</li>
     <li>答えが出たら Enter キーで次の問題へ進めます。P キーで一時停止。</li>
@@ -390,11 +404,22 @@ const tabOf=id=>id==='all'||id==='fig'?0:id[0]==='F'?+id.slice(1)+1:id[0]==='D'?
 const $=s=>document.querySelector(s);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const GRACE=4,PER=10,ATIME=7;
+const GRACE=4,PER=10,ATIME=7,CTIME=6,TILES=6;
+const MODES={t:{n:'文字パネル',d:'答えを1文字ずつ選んで入力する',b:['warn','おすすめ']},c:{n:'4択',d:'4つの選択肢から選ぶ',b:['sec','やさしい']}};
+// 文字パネル用: 全角かっこの補足（例「AR（拡張現実）」の「（拡張現実）」）と空白は入力しない
+const norm=s=>String(s).replace(/（[^）]*）/g,'').replace(/\s/g,'');
+const ctype=ch=>/\d/.test(ch)?'d':/[A-Z]/.test(ch)?'A':/[a-z]/.test(ch)?'a':/[\u3041-\u309f]/.test(ch)?'h':/[\u30a0-\u30ff]/.test(ch)?'k':/[\u4e00-\u9fff]/.test(ch)?'K':'o';
+const POOL={},ALLC=new Set();
+for(const q of Q)for(const c of q.c)for(const ch of norm(c)){(POOL[ctype(ch)]??=new Set()).add(ch);ALLC.add(ch)}
+for(const k in POOL)POOL[k]=[...POOL[k]];
+const ALL=[...ALLC];
+const typable=a=>a.length>0&&a.length<=12&&!/[、。]/.test(a.join(''));
 
-let best={},sel={opp:1,c:'all',tab:0},G=null;
+let best={},sel={opp:1,c:'all',tab:0,mode:'t'},G=null;
 try{best=JSON.parse(localStorage.getItem('itq-best4')||'{}');Object.assign(sel,JSON.parse(localStorage.getItem('itq-sel2')||'{}'))}catch(e){}
 if(!CI[sel.c])sel.c='all';
+if(!MODES[sel.mode])sel.mode='t';
+const bkey=(c,o,m)=>c+':'+o+(m==='t'?':t':'');
 const save=()=>{try{localStorage.setItem('itq-best4',JSON.stringify(best));localStorage.setItem('itq-sel2',JSON.stringify(sel))}catch(e){}};
 const meta=rows=>rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
@@ -414,9 +439,10 @@ function home(){
     $('#tabp').innerHTML=`<div class="card list">${row('F'+fi,f.n+' 全体','この分野の全範囲から出題')}</div>`+f.d.map((d,di)=>`<div><div class="tbl-hd">${esc(d.n)}</div><div class="card list" style="border-radius:0 0 2px 2px">${d.m.length>1?row(`D${fi}_${di}`,`${d.n}をまとめて`):''}${d.m.map(([id,n])=>row(id,n)).join('')}</div></div>`).join('');
   }
   $('#opps').innerHTML=OPP.map((o,i)=>{const on=i===sel.opp;return `<button class="it${on?' on':''}" type="button" data-o="${i}">${av(o.k)}<span class="nm">${o.n}<small>${o.d}</small></span>${on?'<span class="badge pri">選択中</span>':''}<span class="badge ${o.b}">${o.lv}</span></button>`}).join('');
-  const o=OPP[sel.opp],b=best[sel.c+':'+sel.opp],n=cnt(sel.c);
-  $('#sum').innerHTML=meta([['出題範囲',esc(CI[sel.c].n)],['問題数',`${Math.min(PER,n)}問（全${n}問から）`],['対戦相手',`${o.n}（${o.lv}）`],['自己ベスト',b!=null?b+'点':'—']]);
-  $('#msum').innerHTML=`<b>${esc(CI[sel.c].n)}</b>${Math.min(PER,n)}問・${o.n}（${o.lv}）`;
+  $('#modes').innerHTML=Object.entries(MODES).map(([k,m])=>{const on=k===sel.mode;return `<button class="it${on?' on':''}" type="button" data-m="${k}"><span class="rd"></span><span class="nm">${m.n}<small>${m.d}</small></span>${on?'<span class="badge pri">選択中</span>':''}<span class="badge ${m.b[0]}">${m.b[1]}</span></button>`}).join('');
+  const o=OPP[sel.opp],b=best[bkey(sel.c,sel.opp,sel.mode)],n=cnt(sel.c);
+  $('#sum').innerHTML=meta([['出題範囲',esc(CI[sel.c].n)],['問題数',`${Math.min(PER,n)}問（全${n}問から）`],['対戦相手',`${o.n}（${o.lv}）`],['答え方',MODES[sel.mode].n],['自己ベスト',b!=null?b+'点':'—']]);
+  $('#msum').innerHTML=`<b>${esc(CI[sel.c].n)}</b>${Math.min(PER,n)}問・${o.n}・${MODES[sel.mode].n}`;
   show('home');
 }
 function show(id){for(const s of ['home','play','end'])$('#'+s).hidden=s!==id;document.body.classList.toggle('playing',id==='play');scrollTo(0,0)}
@@ -426,6 +452,7 @@ $('#home').addEventListener('click',e=>{
   const y=scrollY;
   if(b.dataset.o!=null)sel.opp=+b.dataset.o;
   else if(b.dataset.c)sel.c=b.dataset.c;
+  else if(b.dataset.m)sel.mode=b.dataset.m;
   else if(b.dataset.t!=null)sel.tab=+b.dataset.t;
   else return;
   save();home();scrollTo(0,y);
@@ -476,9 +503,9 @@ function fig(f,ans,full){
  phase: read（出題中）/ me（自分が解答中）/ cpu（相手が解答中）/ res（答え表示） */
 function start(qs,name){
   const o=OPP[sel.opp];
-  G={qs,name,o,i:-1,sc:[0,0],log:[],paused:false,course:sel.c};
+  G={qs,name,o,i:-1,sc:[0,0],log:[],paused:false,course:sel.c,mode:sel.mode};
   $('#cn').textContent=name;
-  $('#pmeta').innerHTML=meta([['対戦相手',`${o.n}（${o.lv}）`]]);
+  $('#pmeta').innerHTML=meta([['対戦相手',`${o.n}（${o.lv}）`],['答え方',MODES[sel.mode].n]]);
   show('play');nextQ();
 }
 function vs(){
@@ -494,6 +521,7 @@ function nextQ(){
   if(G.i>=G.qs.length)return end();
   const q=G.qs[G.i],s=G.o.s;
   Object.assign(G,{q,t:0,dur:Math.max(5,q.q.length*.15)+(q.fig?3:0),phase:'read',x:[false,false],mine:null,opts:shuf(q.c),lock:true});
+  G.ansA=[...norm(q.c[0])];G.tm=G.mode==='t'&&typable(G.ansA);G.typed='';
   // 相手が押す位置と、正解するかを決める。強いほど答えが決まる手前で押し、そのぶん誤答も増える
   const know=Math.random()<.45+.5*s;
   G.cb=know?Math.max(.15,q.u-.2*s*Math.random()+(1-s)*.35*Math.random()):9;
@@ -532,7 +560,7 @@ function loop(now){
       else draw();
     }else if(G.phase==='me'){
       G.at-=dt;
-      $('#tm i').style.width=Math.max(0,G.at/ATIME*100)+'%';
+      $('#tm i').style.width=Math.max(0,G.at/(G.tm?CTIME:ATIME)*100)+'%';
       if(G.at<=0)judge(0,null);
     }
   }
@@ -542,19 +570,47 @@ requestAnimationFrame(loop);
 
 function buzz(){
   if(!G||G.paused||G.phase!=='read'||G.x[0]||G.lock)return;
-  G.phase='me';G.bp=pts();G.at=ATIME;vs();
+  G.phase='me';G.bp=pts();vs();
   $('#pts').textContent=`${G.bp}点のチャンス`;
-  $('#ch').innerHTML=G.opts.map((c,i)=>`<button type="button" data-i="${i}"><kbd>${i+1}</kbd>${esc(c)}</button>`).join('');
   $('#msg').textContent='';
-  dock('a');$('#ch button').focus();
+  $('#slots').hidden=!G.tm;
+  if(G.tm){G.at=CTIME;G.typed='';tiles()}
+  else{
+    G.at=ATIME;
+    if(G.mode==='t')$('#msg').textContent='答えが長いので、この問題は4択です';
+    $('#ch').className='';
+    $('#ch').innerHTML=G.opts.map((c,i)=>`<button type="button" data-i="${i}"><kbd>${i+1}</kbd>${esc(c)}</button>`).join('');
+  }
+  dock('a');$('#ch button').focus({preventScroll:true});
+  // 図の問題は、解答欄が出たあとも空欄「?」が見えるようにスクロールする
+  if(G.q.fig)requestAnimationFrame(()=>{const b=$('#fig .bk')||$('#fig rect[stroke-dasharray]')||$('#fig');b.scrollIntoView({block:'center',behavior:'smooth'})});
 }
-$('#ch').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&G.phase==='me')judge(0,G.opts[+b.dataset.i])});
+// 次の1文字の候補。誤答の同じ位置の文字を優先して混ぜ、残りは同じ字種の文字で埋める
+function tiles(){
+  const a=G.ansA,p=[...G.typed].length,ch=a[p],t=ctype(ch),set=new Set([ch]);
+  for(const w of shuf(G.q.c.slice(1))){const x=[...norm(w)][p];if(x&&ctype(x)===t)set.add(x)}
+  const pool=POOL[t]&&POOL[t].length>=TILES?POOL[t]:ALL;
+  for(let k=0;set.size<TILES&&k<300;k++)set.add(pool[Math.random()*pool.length|0]);
+  G.tiles=shuf([...set]);
+  $('#slots').innerHTML=a.map((c,i)=>i<p?`<i class="f">${esc(c)}</i>`:`<i class="${i===p?'c':''}"></i>`).join('');
+  $('#ch').className='tl';
+  $('#ch').innerHTML=G.tiles.map((c,i)=>`<button type="button" data-i="${i}"><kbd>${i+1}</kbd>${esc(c)}</button>`).join('');
+}
+function pick(i){
+  const c=G.tiles[i];if(c==null)return;
+  const p=[...G.typed].length;
+  if(c!==G.ansA[p])return judge(0,G.typed+c);
+  G.typed+=c;G.at=CTIME;
+  if(p+1>=G.ansA.length)return judge(0,G.q.c[0]);
+  tiles();
+}
+$('#ch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.phase!=='me')return;const i=+b.dataset.i;if(G.tm)pick(i);else judge(0,G.opts[i])});
 function cpuBuzz(){
   G.phase='cpu';G.bp=pts();vs();
   $('#buzz').disabled=$('#pass').disabled=true;
   $('#msg').innerHTML=`<b>${G.o.n}</b>が押しました…`;
   const q=G.q;
-  setTimeout(()=>{if(G&&G.q===q&&G.phase==='cpu')judge(1,G.cok?q.c[0]:shuf(q.c.slice(1))[0])},1100);
+  setTimeout(()=>{if(G&&G.q===q&&G.phase==='cpu')judge(1,G.cok?q.c[0]:shuf(q.c.slice(1))[0])},1100+(G.tm?150*G.ansA.length:0));
 }
 const skipBtn='<button class="btn sm sec" type="button" id="skip"><span class="ms">visibility</span>答えを見る</button>';
 function judge(i,said){
@@ -567,7 +623,7 @@ function judge(i,said){
   $('#buzz').disabled=$('#pass').disabled=G.x[0];
   if(i===0){
     $('#dq').hidden=true;
-    $('#msg').innerHTML=`<span>${said==null?'時間切れ':`「${esc(said)}」は不正解`}（−5点）。<b>${G.o.n}</b>の解答を待っています</span>${skipBtn}`;
+    $('#msg').innerHTML=`<span>${said==null?'時間切れ':G.tm?`「${esc(said)}」で不正解`:`「${esc(said)}」は不正解`}（−5点）。<b>${G.o.n}</b>の解答を待っています</span>${skipBtn}`;
   }else $('#msg').innerHTML=`<span><b>${G.o.n}</b>の「${esc(said)}」は不正解。チャンスです</span>`;
   vs();
 }
@@ -584,7 +640,7 @@ function finish(w){
   G.log.push({q,r,mine:G.mine,p:Math.min(1,pp())});
   draw();vs();
   if(q.fig)$('#fig').innerHTML=fig(q.fig,q.a||q.c[0],q.a||q.c[0]);
-  $('#rev').innerHTML=G.opts.map(c=>{const ok=c===q.c[0],ng=c===G.mine&&!ok;return `<div class="${ok?'ok':ng?'ng':''}">${ic(ok?'check_circle':ng?'cancel':'radio_button_unchecked',' f')}<span>${esc(c)}</span>${ok?'<span class="badge pri">正解</span>':ng?'<span class="badge dg">あなたの答え</span>':''}</div>`}).join('');
+  $('#rev').innerHTML=G.tm?`<div class="ok">${ic('check_circle',' f')}<span>${esc(q.c[0])}</span><span class="badge pri">正解</span></div>`+(G.mine&&G.mine!==q.c[0]?`<div class="ng">${ic('cancel',' f')}<span>${esc(G.mine)}</span><span class="badge dg">あなたの入力</span></div>`:''):G.opts.map(c=>{const ok=c===q.c[0],ng=c===G.mine&&!ok;return `<div class="${ok?'ok':ng?'ng':''}">${ic(ok?'check_circle':ng?'cancel':'radio_button_unchecked',' f')}<span>${esc(c)}</span>${ok?'<span class="badge pri">正解</span>':ng?'<span class="badge dg">あなたの答え</span>':''}</div>`}).join('');
   $('#ex').innerHTML=`<b>解説</b>${esc(q.e)}`;
   $('#rev').hidden=$('#ex').hidden=false;
   $('#msg').textContent='';
@@ -613,7 +669,7 @@ document.addEventListener('keydown',e=>{
   if(!G||$('#play').hidden||e.target.tagName==='INPUT'||$('#rules').open)return;
   if(e.code==='Space'&&G.phase==='read'){e.preventDefault();buzz()}
   else if(e.key==='p'||e.key==='P')pause();
-  else if(G.phase==='me'&&/^[1-4]$/.test(e.key))judge(0,G.opts[e.key-1]);
+  else if(G.phase==='me'&&/^[1-6]$/.test(e.key)){const i=e.key-1;if(G.tm)pick(i);else if(i<4)judge(0,G.opts[i])}
   else if(e.key==='Enter'&&G.phase==='res'&&!$('#next').disabled){e.preventDefault();nextQ()}
 });
 
@@ -621,9 +677,9 @@ document.addEventListener('keydown',e=>{
 function end(){
   const [a,b]=G.sc,L=G.log,wins=L.filter(x=>x.r==='w');
   const res=a>b?['pri','勝ち','あなたの勝ち！']:a<b?['dg','負け',`${G.o.n}の勝ち`]:['sec','引き分け','引き分け'];
-  $('#emeta').innerHTML=meta([['出題範囲',esc(G.name)],['対戦相手',`${G.o.n}（${G.o.lv}）`]]);
+  $('#emeta').innerHTML=meta([['出題範囲',esc(G.name)],['対戦相手',`${G.o.n}（${G.o.lv}）`],['答え方',MODES[G.mode].n]]);
   $('#res').innerHTML=`<span class="badge lg ${res[0]}">${res[1]}</span><h2>${res[2]}</h2><div class="sb"><div${a<b?' class="lose"':''}>${av(ME)}<strong>${a}</strong><small>あなた</small></div><span>VS</span><div${b<a?' class="lose"':''}>${av(G.o.k)}<strong>${b}</strong><small>${G.o.n}</small></div></div>`;
-  const key=G.course?G.course+':'+sel.opp:null,nb=key&&(best[key]==null||a>best[key]);
+  const key=G.course?bkey(G.course,sel.opp,G.mode):null,nb=key&&(best[key]==null||a>best[key]);
   if(nb){best[key]=a;save()}
   const avg=wins.length?Math.round(wins.reduce((s,x)=>s+x.p,0)/wins.length*100)+'%':'—';
   $('#st').innerHTML=[['正解数',`${wins.length} / ${L.length}`],['押した時点の問題文',avg],['自己ベスト',key?(nb?'更新！':best[key]+'点'):'—']].map(([k,v])=>`<div class="card"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
