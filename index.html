@@ -64,7 +64,7 @@ html:not(.msok) .ms{visibility:hidden}
 /* app header */
 .app-hd{height:64px;border-bottom:1px solid var(--bd-l);background:#fff;flex:none}
 .app-hd .in{height:100%;display:flex;align-items:center;justify-content:space-between;padding-left:24px}
-.logo{display:flex;align-items:center;gap:6px;font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--tx)}
+.logo{display:flex;align-items:center;gap:6px;font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--tx);text-decoration:none;-webkit-tap-highlight-color:transparent}
 .logo .ms{color:var(--p);font-size:30px}
 .logo b{color:var(--p);font-weight:800;letter-spacing:.06em}
 .hnav{display:flex;height:100%}
@@ -292,7 +292,7 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
 <body>
 
 <header class="app-hd" id="apphd"><div class="in">
-  <div class="logo"><span class="ms f">bolt</span>IT早押し<b>QUIZ</b></div>
+  <a class="logo" id="logo" href="./" aria-label="ホームに戻る"><span class="ms f">bolt</span>IT早押し<b>QUIZ</b></a>
   <nav class="hnav"><div class="vbar"></div><button class="ilink" type="button" id="howto"><span class="ms">menu_book</span><span>遊び方</span></button></nav>
 </div></header>
 
@@ -665,6 +665,14 @@ function pause(){
 }
 $('#pause').addEventListener('click',pause);
 $('#quit').addEventListener('click',()=>{G=null;home()});
+$('#logo').addEventListener('click',e=>{
+  e.preventDefault();
+  if(G&&!$('#play').hidden){
+    const p=!G.paused;if(p)pause();
+    if(!confirm('対戦をやめてホームに戻りますか？')){if(p)pause();return}
+  }
+  G=null;home();
+});
 document.addEventListener('keydown',e=>{
   if(!G||$('#play').hidden||e.target.tagName==='INPUT'||$('#rules').open)return;
   if(e.code==='Space'&&G.phase==='read'){e.preventDefault();buzz()}
