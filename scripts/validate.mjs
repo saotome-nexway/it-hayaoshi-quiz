@@ -20,6 +20,11 @@ for (const f of FIELDS || []) for (const d of f.d) for (const [id, name] of d.m)
   genres.set(id, `${f.n} › ${d.n} › ${name}`);
 }
 
+// 文字パネルで入力する文字列（index.html の norm と同じ）。12文字を超えるか読点を含むと4択になる
+const norm = s => String(s).replace(/（[^）]*）/g, "").replace(/\s/g, "");
+const panelOk = s => { const a = [...norm(s)]; return a.length > 0 && a.length <= 12 && !/[、。]/.test(a.join("")); };
+const choiceOnly = [];
+
 const FIG_TYPES = new Set(['ly', 'fl', 'tb', 'mx', 'v', 'venn', 'gr']);
 const seen = new Map();
 
@@ -36,6 +41,10 @@ function common(where, g, q, c, e, u) {
   const key = `${String(q).trim()}｜${Array.isArray(c) ? c[0] : ''}`;
   if (seen.has(key)) err(where, `同じ問題が ${seen.get(key)} にもあります`);
   else seen.set(key, where);
+  if (Array.isArray(c) && str(c[0])) {
+    if (!str(norm(c[0]))) err(where, `正解「${c[0]}」から（）の補足を除くと空になります`);
+    else if (!panelOk(c[0])) choiceOnly.push(`${where} → ${c[0]}`);
+  }
 }
 
 (TEXT_Q || []).forEach((row, i) => {
@@ -64,6 +73,11 @@ for (const [g] of TEXT_Q || []) count[g] = (count[g] || 0) + 1;
 for (const { g } of FIG_Q || []) count[g] = (count[g] || 0) + 1;
 console.log(`文字の問題 ${TEXT_Q?.length ?? 0}問 / 図の問題 ${FIG_Q?.length ?? 0}問`);
 for (const [id, path] of genres) console.log(`  ${String(count[id] || 0).padStart(3)}  ${id.padEnd(6)} ${path}`);
+
+if (choiceOnly.length) {
+  console.log(`\n文字パネルで入力できず4択になる問題 ${choiceOnly.length}問（正解を12文字以内に言い換えられるなら直す）`);
+  for (const s of choiceOnly) console.log("  - " + s);
+}
 
 if (errors.length) {
   console.error(`\nエラー ${errors.length}件`);
