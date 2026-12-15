@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12b3c7">
 <title>IT早押しクイズ</title>
-<meta name="claude:search" content="IT用語の早押しクイズゲーム。答えは1文字ずつパネルを押して入力する（4択も選べる）。問題文が1文字ずつ表示され、CPUの対戦相手1人より先にボタンを押して答える（相手なしのひとりモードもある）。基本情報技術者試験の分野・大分類・中分類ごとに出題範囲を選べ、OSI参照モデルやPPMなどの図の穴埋め問題もある。終了後は解説つきで振り返り、間違えた問題だけ再挑戦できる。">
+<meta name="claude:search" content="IT用語の早押しクイズゲーム。答えは1文字ずつパネルを押して入力する（4択も選べる）。問題文が1文字ずつ表示され、CPUの対戦相手1人より先にボタンを押して答える（相手なしのひとりモードもある）。基本情報技術者試験の分野・大分類・中分類ごとに出題範囲を選べ、OSI参照モデルやPPMなどの図の穴埋め問題もある。正解のあとに解説と出題範囲（ITパスポート・基本情報・応用情報）を表示する。終了後は解説つきで振り返り、間違えた問題だけ再挑戦できる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
 <style>
@@ -177,6 +177,7 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
 #rev div .badge{margin-left:auto}
 #ex{background:var(--sh-l);border-left:8px solid var(--bd-p);padding:12px 16px;font-size:15px;line-height:1.8}
 #ex b{display:block;font-size:14px;color:var(--tx-p)}
+#ex .lv{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font-size:13px;color:var(--tx-l);line-height:1.4}
 #cover{position:absolute;inset:0;background:#fff;display:grid;place-items:center;text-align:center;z-index:3;padding:16px;border-radius:2px}
 #cover strong{display:block;font-size:20px}#cover small{color:var(--tx-l);font-size:14px}
 #cover .ms{font-size:40px;color:var(--p);display:block;margin:0 auto 6px}
@@ -390,9 +391,11 @@ const av=k=>`<span class="av">${ic(k)}</span>`;
 
 /* ---------- 分類と問題 ---------- */
 const FIELDS=window.FIELDS||[];
+/* 試験区分は出題範囲に入る一番下の試験。上位の試験は下位の範囲も含むので、該当する試験をすべて出す */
+const LVS={IP:['ITパスポート','基本情報','応用情報'],FE:['基本情報','応用情報'],AP:['応用情報']};
 const GN={},PATH={};
 FIELDS.forEach((f,fi)=>f.d.forEach((d,di)=>d.m.forEach(([id,n])=>{GN[id]=n;PATH[id]={f,fi,d,di}})));
-const Q=[...(window.TEXT_Q||[]).map(([g,q,c,e,u,ez])=>({g,q,c,e,u:u||.7,ez:ez===1})),...(window.FIG_Q||[]).map(x=>({...x,u:x.u||.5,ez:x.easy===1}))];
+const Q=[...(window.TEXT_Q||[]).map(([g,lv,q,c,e,u,ez])=>({g,lv,q,c,e,u:u||.7,ez:ez===1})),...(window.FIG_Q||[]).map(x=>({...x,u:x.u||.5,ez:x.easy===1}))];
 const COURSES=[{id:'all',n:'総合',d:'全範囲からランダムに出題',f:()=>true},{id:'fig',n:'図の穴埋め',d:'OSI参照モデル、PPM などの図',f:q=>!!q.fig}];
 FIELDS.forEach((f,fi)=>{
   COURSES.push({id:'F'+fi,n:f.n+' 全体',f:q=>PATH[q.g].fi===fi});
@@ -646,7 +649,7 @@ function finish(w){
   draw();vs();
   if(q.fig)$('#fig').innerHTML=fig(q.fig,q.a||q.c[0],q.a||q.c[0]);
   $('#rev').innerHTML=G.tm?`<div class="ok">${ic('check_circle',' f')}<span>${esc(q.c[0])}</span><span class="badge pri">正解</span></div>`+(G.mine&&G.mine!==q.c[0]?`<div class="ng">${ic('cancel',' f')}<span>${esc(G.mine)}</span><span class="badge dg">あなたの入力</span></div>`:''):G.opts.map(c=>{const ok=c===q.c[0],ng=c===G.mine&&!ok;return `<div class="${ok?'ok':ng?'ng':''}">${ic(ok?'check_circle':ng?'cancel':'radio_button_unchecked',' f')}<span>${esc(c)}</span>${ok?'<span class="badge pri">正解</span>':ng?'<span class="badge dg">あなたの答え</span>':''}</div>`}).join('');
-  $('#ex').innerHTML=`<b>解説</b>${esc(q.e)}`;
+  $('#ex').innerHTML=`<b>解説</b>${esc(q.e)}`+(LVS[q.lv]?`<span class="lv"><span>出題範囲</span>${LVS[q.lv].map(n=>`<span class="badge pri">${n}</span>`).join('')}</span>`:'');
   $('#rev').hidden=$('#ex').hidden=false;
   $('#msg').textContent='';
   $('#vd').innerHTML=w===0?`${ic('check_circle',' f','color:var(--ok)')}<span>正解！ +${G.bp}点<small>${G.o.solo?`問題文の${Math.round(Math.min(1,pp())*100)}%で押しました`:'あなたが先に答えました'}</small></span>`
@@ -704,7 +707,7 @@ function end(){
 }
 function list(){
   const only=$('#onlyng').checked,R={w:['pri','正解'],l:['dg',G.o.n+'が正解'],n:['sec',G.o.solo?'不正解':'正解者なし']};
-  $('#list').innerHTML=G.log.map((x,i)=>({x,i})).filter(({x})=>!only||x.r!=='w').map(({x,i})=>`<tr class="${x.r}"><td class="no">Q${i+1}<br><span class="badge ${R[x.r][0]}">${esc(R[x.r][1])}</span></td><td><p class="q">${esc(x.q.q)}</p><p class="e">${esc(GN[x.q.g])}｜${esc(x.q.e)}</p></td><td class="a"><b>${esc(x.q.c[0])}</b>${x.mine&&x.mine!==x.q.c[0]?`<br><s>${esc(x.mine)}</s>`:''}</td></tr>`).join('')||'<tr><td colspan="3">間違えた問題はありません。</td></tr>';
+  $('#list').innerHTML=G.log.map((x,i)=>({x,i})).filter(({x})=>!only||x.r!=='w').map(({x,i})=>`<tr class="${x.r}"><td class="no">Q${i+1}<br><span class="badge ${R[x.r][0]}">${esc(R[x.r][1])}</span></td><td><p class="q">${esc(x.q.q)}</p><p class="e">${esc(GN[x.q.g])}${LVS[x.q.lv]?`（${LVS[x.q.lv].join('・')}）`:''}｜${esc(x.q.e)}</p></td><td class="a"><b>${esc(x.q.c[0])}</b>${x.mine&&x.mine!==x.q.c[0]?`<br><s>${esc(x.mine)}</s>`:''}</td></tr>`).join('')||'<tr><td colspan="3">間違えた問題はありません。</td></tr>';
 }
 $('#onlyng').addEventListener('change',list);
 $('#retry').addEventListener('click',()=>{const qs=shuf(G.log.filter(x=>x.r!=='w').map(x=>x.q));start(qs,'間違えた問題に再挑戦');G.course=null});
