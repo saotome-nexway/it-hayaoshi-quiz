@@ -85,7 +85,7 @@ html:not(.msok) .ms{visibility:hidden}
 .tab .dt{width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:8px;align-self:center}
 .tab:hover{background:var(--blk-f);color:#fff}
 .tab[aria-selected=true]{background:#fff;color:var(--tx)}
-@media(max-width:640px){.pg-hd .in{padding-block:14px}.pg-hd h1{font-size:20px}.tab{min-width:0;padding:10px 12px;font-size:14px}.pg-hd .btns{gap:8px}.pg-hd .btns .btn span:not(.ms){display:none}.pg-hd .btns .btn .ms{margin:0}}
+@media(max-width:640px){.pg-hd .in{padding-block:14px}.pg-hd h1{font-size:20px}.tab{min-width:0;flex:1 0 auto;padding:10px 6px;font-size:13px}.tab .kei{display:none}.tab .dt{margin-left:4px}.pg-hd .btns{gap:8px}.pg-hd .btns .btn span:not(.ms){display:none}.pg-hd .btns .btn .ms{margin:0}}
 
 /* list item (選択リスト) */
 .list>*+*{border-top:1px solid var(--bd)}
@@ -431,7 +431,7 @@ function row(id,n,sub){
 }
 function home(){
   $('#hmeta').innerHTML=meta([['収録問題数',Q.length+'問'],['うち図の問題',cnt('fig')+'問']]);
-  $('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab" type="button" role="tab" data-t="${i}" aria-selected="${i===sel.tab}">${esc(t)}${tabOf(sel.c)===i?'<i class="dt" title="選択中の範囲"></i>':''}</button>`).join('');
+  $('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab" type="button" role="tab" data-t="${i}" aria-selected="${i===sel.tab}">${esc(t).replace(/系$/,'<span class="kei">系</span>')}${tabOf(sel.c)===i?'<i class="dt" title="選択中の範囲"></i>':''}</button>`).join('');
   if(sel.tab===0){
     $('#tabp').innerHTML=`<div class="card list">${row('all','総合',CI.all.d)}${row('fig','図の穴埋め',CI.fig.d)}</div>`;
   }else{
