@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12b3c7">
 <title>IT早押しクイズ</title>
-<meta name="claude:search" content="IT用語の早押しクイズゲーム。答えは1文字ずつパネルを押して入力する（4択も選べる）。問題文が1文字ずつ表示され、CPUの対戦相手1人より先にボタンを押して答える（相手なしのひとりモードもある）。基本情報技術者試験の分野・大分類・中分類ごとに出題範囲を選べ、OSI参照モデルやPPMなどの図の穴埋め問題もある。正解のあとに解説と出題範囲（ITパスポート・基本情報・応用情報）を表示する。終了後は解説つきで振り返り、間違えた問題だけ再挑戦できる。">
+<meta name="claude:search" content="IT用語の早押しクイズゲーム。答えは1文字ずつパネルを押して入力する（4択も選べる）。問題文が1文字ずつ表示され、CPUの対戦相手1人より先にボタンを押して答える（相手なしのひとりモードもある）。基本情報技術者試験の分野・大分類・中分類ごとに出題範囲を選べ、ITパスポート・基本情報・応用情報の試験別にも絞り込める。OSI参照モデルやPPMなどの図の穴埋め問題もある。正解のあとに解説と出題範囲（ITパスポート・基本情報・応用情報）を表示する。終了後は解説つきで振り返り、間違えた問題だけ再挑戦できる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
 <style>
@@ -80,6 +80,10 @@ html:not(.msok) .ms{visibility:hidden}
 .pg-hd h1{font-size:24px;font-weight:700;line-height:1.3}
 .pg-hd .meta{margin-top:2px}
 .pg-hd .btns{display:flex;gap:12px;flex:none}
+.exs{display:flex;gap:8px;margin-bottom:16px}
+.exs .btn{color:#fff;background:var(--blk-m)}.exs .btn:hover{background:var(--blk-f)}
+.exs .btn[aria-pressed=true]{background:#fff;color:var(--p-d)}
+@media(max-width:640px){.exs{gap:6px;margin-bottom:12px}.exs .btn{flex:1 1 auto;min-height:44px;padding:0 6px}}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .tab{display:flex;justify-content:center;padding:12px 16px;border-radius:4px 4px 0 0;color:#b4e9ef;background:var(--blk-m);min-width:120px;font-weight:600;white-space:nowrap;transition:all .2s ease-out}
 .tab .dt{width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:8px;align-self:center}
@@ -301,7 +305,7 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
 <main id="home">
   <header class="pg-hd">
     <div class="ctn in"><div><h1>クイズを始める</h1><dl class="meta" id="hmeta"></dl></div></div>
-    <div class="ctn"><div class="tabs" role="tablist" id="tabs"></div></div>
+    <div class="ctn"><div class="exs" role="group" aria-label="試験で絞り込む" id="exs"></div><div class="tabs" role="tablist" id="tabs"></div></div>
   </header>
   <div class="ctn home-body">
     <div class="grid">
@@ -368,6 +372,7 @@ html:not(.msok) .pg-hd .btns .btn span:not(.ms){display:inline!important}
     <li><b>4択</b>：7秒以内に4つから選びます。1〜4キーでも選べます。かんたんな問題は4択でも文字パネルで答えます。</li>
     <li>間違えると<b>−5点</b>。その問題は相手だけが答えられます。</li>
     <li>対戦相手で<b>「ひとりで」</b>を選ぶと、相手なしで遊べます。間違えたりパスしたりすると、すぐに答えが出ます。</li>
+    <li>ホームの上のボタンで<b>試験</b>を選ぶと、その試験の範囲だけから出題します。基本情報はITパスポートの範囲を、応用情報は3つすべての範囲を含みます。</li>
     <li>図の問題は、図が最初から見えています。<b>?</b> に入るものを答えます。</li>
     <li>答えが出たら Enter キーで次の問題へ進めます。P キーで一時停止。</li>
   </ul>
@@ -393,6 +398,8 @@ const av=k=>`<span class="av">${ic(k)}</span>`;
 const FIELDS=window.FIELDS||[];
 /* 試験区分は出題範囲に入る一番下の試験。上位の試験は下位の範囲も含むので、該当する試験をすべて出す */
 const LVS={IP:['ITパスポート','基本情報','応用情報'],FE:['基本情報','応用情報'],AP:['応用情報']};
+const EXAMS={IP:'ITパスポート',FE:'基本情報',AP:'応用情報'};
+const inEx=(q,ex)=>(LVS[q.lv]||[]).includes(EXAMS[ex]);
 const GN={},PATH={};
 FIELDS.forEach((f,fi)=>f.d.forEach((d,di)=>d.m.forEach(([id,n])=>{GN[id]=n;PATH[id]={f,fi,d,di}})));
 const Q=[...(window.TEXT_Q||[]).map(([g,lv,q,c,e,u,ez])=>({g,lv,q,c,e,u:u||.7,ez:ez===1})),...(window.FIG_Q||[]).map(x=>({...x,u:x.u||.5,ez:x.easy===1}))];
@@ -405,7 +412,8 @@ FIELDS.forEach((f,fi)=>{
   });
 });
 const CI=Object.fromEntries(COURSES.map(c=>[c.id,c]));
-const cnt=id=>Q.filter(CI[id].f).length;
+const pool=(id,ex)=>Q.filter(q=>inEx(q,ex)&&CI[id].f(q));
+const cnt=id=>pool(id,sel.ex).length;
 const tabOf=id=>id==='all'||id==='fig'?0:id[0]==='F'?+id.slice(1)+1:id[0]==='D'?+id.slice(1).split('_')[0]+1:PATH[id].fi+1;
 
 const $=s=>document.querySelector(s);
@@ -422,11 +430,13 @@ for(const k in POOL)POOL[k]=[...POOL[k]];
 const ALL=[...ALLC];
 const typable=a=>a.length>0&&a.length<=12&&!/[、。]/.test(a.join(''));
 
-let best={},sel={opp:1,c:'all',tab:0,mode:'t'},G=null;
+let best={},sel={opp:1,c:'all',tab:0,mode:'t',ex:'AP'},G=null;
 try{best=JSON.parse(localStorage.getItem('itq-best4')||'{}');Object.assign(sel,JSON.parse(localStorage.getItem('itq-sel2')||'{}'))}catch(e){}
 if(!CI[sel.c])sel.c='all';
 if(!MODES[sel.mode])sel.mode='t';
-const bkey=(c,o,m)=>c+':'+o+(m==='t'?':t':'');
+if(!EXAMS[sel.ex])sel.ex='AP';
+// 応用情報は全問が対象なので、試験を選べるようになる前の自己ベストをそのまま引き継ぐ
+const bkey=(c,o,m,ex)=>c+':'+o+(m==='t'?':t':'')+(ex==='AP'?'':':'+ex);
 const save=()=>{try{localStorage.setItem('itq-best4',JSON.stringify(best));localStorage.setItem('itq-sel2',JSON.stringify(sel))}catch(e){}};
 const meta=rows=>rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
@@ -437,7 +447,8 @@ function row(id,n,sub){
   return `<button class="it${on?' on':''}" type="button" data-c="${id}"><span class="rd"></span><span class="nm">${esc(n)}${sub?`<small>${esc(sub)}</small>`:''}</span>${on?'<span class="badge pri">選択中</span>':''}<span class="badge sec">${cnt(id)}問</span></button>`;
 }
 function home(){
-  $('#hmeta').innerHTML=meta([['収録問題数',Q.length+'問'],['うち図の問題',cnt('fig')+'問']]);
+  $('#hmeta').innerHTML=meta([['問題数',cnt('all')+'問'],['うち図の問題',cnt('fig')+'問']]);
+  $('#exs').innerHTML=Object.entries(EXAMS).map(([k,n])=>`<button class="btn sm" type="button" data-e="${k}" aria-pressed="${k===sel.ex}">${n}</button>`).join('');
   $('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab" type="button" role="tab" data-t="${i}" aria-selected="${i===sel.tab}">${esc(t).replace(/系$/,'<span class="kei">系</span>')}${tabOf(sel.c)===i?'<i class="dt" title="選択中の範囲"></i>':''}</button>`).join('');
   if(sel.tab===0){
     $('#tabp').innerHTML=`<div class="card list">${row('all','総合',CI.all.d)}${row('fig','図の穴埋め',CI.fig.d)}</div>`;
@@ -447,18 +458,19 @@ function home(){
   }
   $('#opps').innerHTML=OPP_ORDER.map(i=>[OPP[i],i]).map(([o,i])=>{const on=i===sel.opp;return `<button class="it${on?' on':''}" type="button" data-o="${i}">${av(o.k)}<span class="nm">${o.n}<small>${o.d}</small></span>${on?'<span class="badge pri">選択中</span>':''}<span class="badge ${o.b}">${o.lv}</span></button>`}).join('');
   $('#modes').innerHTML=Object.entries(MODES).map(([k,m])=>{const on=k===sel.mode;return `<button class="it${on?' on':''}" type="button" data-m="${k}"><span class="rd"></span><span class="nm">${m.n}<small>${m.d}</small></span>${on?'<span class="badge pri">選択中</span>':''}<span class="badge ${m.b[0]}">${m.b[1]}</span></button>`}).join('');
-  const o=OPP[sel.opp],b=best[bkey(sel.c,sel.opp,sel.mode)],n=cnt(sel.c);
-  $('#sum').innerHTML=meta([['出題範囲',esc(CI[sel.c].n)],['問題数',`${Math.min(PER,n)}問（全${n}問から）`],['対戦相手',`${o.n}（${o.lv}）`],['答え方',MODES[sel.mode].n],['自己ベスト',b!=null?b+'点':'—']]);
-  $('#msum').innerHTML=`<b>${esc(CI[sel.c].n)}</b>${Math.min(PER,n)}問・${o.n}・${MODES[sel.mode].n}`;
+  const o=OPP[sel.opp],b=best[bkey(sel.c,sel.opp,sel.mode,sel.ex)],n=cnt(sel.c);
+  $('#sum').innerHTML=meta([['試験',EXAMS[sel.ex]],['出題範囲',esc(CI[sel.c].n)],['問題数',`${Math.min(PER,n)}問（全${n}問から）`],['対戦相手',`${o.n}（${o.lv}）`],['答え方',MODES[sel.mode].n],['自己ベスト',b!=null?b+'点':'—']]);
+  $('#msum').innerHTML=`<b>${esc(CI[sel.c].n)}</b>${EXAMS[sel.ex]}・${Math.min(PER,n)}問・${o.n}・${MODES[sel.mode].n}`;
   show('home');
 }
 function show(id){for(const s of ['home','play','end'])$('#'+s).hidden=s!==id;document.body.classList.toggle('playing',id==='play');scrollTo(0,0)}
 $('#home').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.classList.contains('go'))return start(shuf(Q.filter(CI[sel.c].f)).slice(0,PER),CI[sel.c].n);
+  if(b.classList.contains('go'))return start(shuf(pool(sel.c,sel.ex)).slice(0,PER),CI[sel.c].n);
   const y=scrollY;
   if(b.dataset.o!=null)sel.opp=+b.dataset.o;
   else if(b.dataset.c)sel.c=b.dataset.c;
+  else if(b.dataset.e)sel.ex=b.dataset.e;
   else if(b.dataset.m)sel.mode=b.dataset.m;
   else if(b.dataset.t!=null)sel.tab=+b.dataset.t;
   else return;
@@ -510,9 +522,9 @@ function fig(f,ans,full){
  phase: read（出題中）/ me（自分が解答中）/ cpu（相手が解答中）/ res（答え表示） */
 function start(qs,name){
   const o=OPP[sel.opp];
-  G={qs,name,o,i:-1,sc:[0,0],log:[],paused:false,course:sel.c,mode:sel.mode};
+  G={qs,name,o,i:-1,sc:[0,0],log:[],paused:false,course:sel.c,mode:sel.mode,ex:sel.ex};
   $('#cn').textContent=name;
-  $('#pmeta').innerHTML=meta([['対戦相手',o.solo?'なし（ひとりで）':`${o.n}（${o.lv}）`],['答え方',MODES[sel.mode].n]]);
+  $('#pmeta').innerHTML=meta([['試験',EXAMS[sel.ex]],['対戦相手',o.solo?'なし（ひとりで）':`${o.n}（${o.lv}）`],['答え方',MODES[sel.mode].n]]);
   show('play');nextQ();
 }
 function vs(){
@@ -694,9 +706,9 @@ document.addEventListener('keydown',e=>{
 function end(){
   const [a,b]=G.sc,L=G.log,wins=L.filter(x=>x.r==='w');
   const solo=!!G.o.solo,res=solo?['pri','ひとりで',`${a}点`]:a>b?['pri','勝ち','あなたの勝ち！']:a<b?['dg','負け',`${G.o.n}の勝ち`]:['sec','引き分け','引き分け'];
-  $('#emeta').innerHTML=meta([['出題範囲',esc(G.name)],['対戦相手',solo?'なし（ひとりで）':`${G.o.n}（${G.o.lv}）`],['答え方',MODES[G.mode].n]]);
+  $('#emeta').innerHTML=meta([['試験',EXAMS[G.ex]],['出題範囲',esc(G.name)],['対戦相手',solo?'なし（ひとりで）':`${G.o.n}（${G.o.lv}）`],['答え方',MODES[G.mode].n]]);
   $('#res').innerHTML=solo?`<span class="badge lg ${res[0]}">${res[1]}</span><h2>${res[2]}</h2><div class="sb"><div>${av(ME)}<small>${wins.length} / ${L.length}問 正解</small></div></div>`:`<span class="badge lg ${res[0]}">${res[1]}</span><h2>${res[2]}</h2><div class="sb"><div${a<b?' class="lose"':''}>${av(ME)}<strong>${a}</strong><small>あなた</small></div><span>VS</span><div${b<a?' class="lose"':''}>${av(G.o.k)}<strong>${b}</strong><small>${G.o.n}</small></div></div>`;
-  const key=G.course?bkey(G.course,sel.opp,G.mode):null,nb=key&&(best[key]==null||a>best[key]);
+  const key=G.course?bkey(G.course,sel.opp,G.mode,G.ex):null,nb=key&&(best[key]==null||a>best[key]);
   if(nb){best[key]=a;save()}
   const avg=wins.length?Math.round(wins.reduce((s,x)=>s+x.p,0)/wins.length*100)+'%':'—';
   $('#st').innerHTML=[['正解数',`${wins.length} / ${L.length}`],['押した時点の問題文',avg],['自己ベスト',key?(nb?'更新！':best[key]+'点'):'—']].map(([k,v])=>`<div class="card"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
@@ -711,7 +723,7 @@ function list(){
 }
 $('#onlyng').addEventListener('change',list);
 $('#retry').addEventListener('click',()=>{const qs=shuf(G.log.filter(x=>x.r!=='w').map(x=>x.q));start(qs,'間違えた問題に再挑戦');G.course=null});
-$('#again').addEventListener('click',()=>{if(G.course)start(shuf(Q.filter(CI[G.course].f)).slice(0,PER),CI[G.course].n);else start(shuf(G.qs),G.name)});
+$('#again').addEventListener('click',()=>{if(G.course)start(shuf(pool(G.course,G.ex)).slice(0,PER),CI[G.course].n);else start(shuf(G.qs),G.name)});
 $('#back').addEventListener('click',()=>{sel.tab=tabOf(sel.c);home()});
 
 sel.tab=Math.min(sel.tab,TABS.length-1);
