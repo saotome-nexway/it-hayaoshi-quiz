@@ -525,7 +525,7 @@ function start(qs,name){
   G={qs,name,o,i:-1,sc:[0,0],log:[],paused:false,course:sel.c,mode:sel.mode,ex:sel.ex};
   $('#cn').textContent=name;
   $('#pmeta').innerHTML=meta([['試験',EXAMS[sel.ex]],['対戦相手',o.solo?'なし（ひとりで）':`${o.n}（${o.lv}）`],['答え方',MODES[sel.mode].n]]);
-  show('play');nextQ();
+  drawPause();show('play');nextQ();
 }
 function vs(){
   const p=G.phase,x=G.x,tag=i=>p==='me'&&!i||p==='cpu'&&i?'<span class="badge warn">解答中</span>':x[i]?'<span class="badge dg">お手つき</span>':'';
@@ -582,6 +582,9 @@ function loop(now){
       G.at-=dt;
       $('#tm i').style.width=Math.max(0,G.at/(G.tm?CTIME:ATIME)*100)+'%';
       if(G.at<=0)judge(0,null);
+    }else if(G.phase==='cpu'){
+      G.ct-=dt;
+      if(G.ct<=0)judge(1,G.cok?G.q.c[0]:shuf(G.q.c.slice(1))[0]);
     }
   }
   requestAnimationFrame(loop);
@@ -626,11 +629,10 @@ function pick(i){
 }
 $('#ch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||G.phase!=='me')return;const i=+b.dataset.i;if(G.tm)pick(i);else judge(0,G.opts[i])});
 function cpuBuzz(){
-  G.phase='cpu';G.bp=pts();vs();
+  // 相手が答えるまでの秒数。一時停止中は進まないように loop で数える
+  G.phase='cpu';G.bp=pts();G.ct=1.1+(G.tm?.15*G.ansA.length:0);vs();
   $('#buzz').disabled=$('#pass').disabled=true;
   $('#msg').innerHTML=`<b>${G.o.n}</b>が押しました…`;
-  const q=G.q;
-  setTimeout(()=>{if(G&&G.q===q&&G.phase==='cpu')judge(1,G.cok?q.c[0]:shuf(q.c.slice(1))[0])},1100+(G.tm?150*G.ansA.length:0));
 }
 const skipBtn='<button class="btn sm sec" type="button" id="skip"><span class="ms">visibility</span>答えを見る</button>';
 function judge(i,said){
@@ -680,7 +682,10 @@ $('#msg').addEventListener('click',e=>{if(e.target.closest('#skip')&&G.phase==='
 $('#next').addEventListener('click',nextQ);
 function pause(){
   if(!G||G.phase==='res')return;
-  G.paused=!G.paused;$('#cover').hidden=!G.paused;
+  G.paused=!G.paused;drawPause();
+}
+function drawPause(){
+  $('#cover').hidden=!G.paused;
   $('#pause').innerHTML=G.paused?'<span class="ms f">play_arrow</span><span>再開</span>':'<span class="ms">pause</span><span>一時停止</span>';
   document.querySelector('.dock').style.visibility=G.paused?'hidden':'';
 }
@@ -698,7 +703,7 @@ document.addEventListener('keydown',e=>{
   if(!G||$('#play').hidden||e.target.tagName==='INPUT'||$('#rules').open)return;
   if(e.code==='Space'&&G.phase==='read'){e.preventDefault();buzz()}
   else if(e.key==='p'||e.key==='P')pause();
-  else if(G.phase==='me'&&/^[1-6]$/.test(e.key)){const i=e.key-1;if(G.tm)pick(i);else if(i<4)judge(0,G.opts[i])}
+  else if(G.phase==='me'&&!G.paused&&/^[1-6]$/.test(e.key)){const i=e.key-1;if(G.tm)pick(i);else if(i<4)judge(0,G.opts[i])}
   else if(e.key==='Enter'&&G.phase==='res'&&!$('#next').disabled){e.preventDefault();nextQ()}
 });
 
